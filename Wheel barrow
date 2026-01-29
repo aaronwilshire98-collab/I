@@ -1,0 +1,91 @@
+// Realistic Wheelbarrow Business Card Holder
+// UK Business Cards: 85 x 55 mm
+// Units: mm
+
+// ---------------- PARAMETERS ----------------
+card_w = 87;     // width with tolerance
+card_h = 57;     // height with tolerance
+card_stack = 22;
+
+wall = 3;
+floor = 3;
+
+tray_length = 95;
+tray_height = 35;
+tray_angle = 12;
+
+wheel_r = 12;
+wheel_w = 8;
+
+leg_h = 18;
+leg_w = 6;
+
+handle_len = 45;
+handle_w = 6;
+handle_h = 6;
+
+$fn = 80;
+
+// ---------------- MODULES ----------------
+module wheel() {
+    rotate([90,0,0])
+        cylinder(r=wheel_r, h=wheel_w);
+}
+
+module axle() {
+    rotate([90,0,0])
+        cylinder(r=3, h=wheel_w+8);
+}
+
+module tray() {
+    rotate([-tray_angle,0,0])
+    difference() {
+        hull() {
+            translate([0,0,0])
+                cube([tray_length, card_stack+wall*2, tray_height]);
+            translate([6,0,6])
+                cube([tray_length-12, card_stack+wall*2, tray_height-8]);
+        }
+
+        translate([wall, wall, floor])
+            cube([tray_length-wall*2,
+                  card_stack,
+                  tray_height]);
+    }
+}
+
+module legs() {
+    translate([20, card_stack+wall*2-2, 0])
+        cube([leg_w, leg_w, leg_h]);
+    translate([tray_length-26, card_stack+wall*2-2, 0])
+        cube([leg_w, leg_w, leg_h]);
+}
+
+module handles() {
+    rotate([-8,0,0]) {
+        translate([-handle_len, 2, tray_height-4])
+            cube([handle_len, handle_w, handle_h]);
+        translate([-handle_len, card_stack+wall*2-handle_w-2, tray_height-4])
+            cube([handle_len, handle_w, handle_h]);
+    }
+}
+
+// ---------------- ASSEMBLY ----------------
+tray();
+
+// Wheel + axle
+translate([tray_length-10,
+           -wheel_w/2-2,
+           wheel_r-2])
+    wheel();
+
+translate([tray_length-10,
+           -wheel_w/2-6,
+           wheel_r-2])
+    axle();
+
+// Legs
+legs();
+
+// Handles
+handles();
